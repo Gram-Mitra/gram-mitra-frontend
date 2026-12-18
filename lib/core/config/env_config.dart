@@ -7,7 +7,7 @@ class EnvConfig {
   static const String _sarvamKeyStorageKey = 'custom_sarvam_api_key';
   static const String _ec2UrlStorageKey = 'custom_ec2_backend_url';
 
-  static const String _defaultEc2Url = 'http://54.224.97.138:30442';
+  static const String _defaultEc2Url = 'http://localhost:5000';
   static const String _defaultSarvamUrl = 'https://api.sarvam.ai';
 
   /// Initialize dotenv safely (will not throw if .env is missing or invalid)
