@@ -28,8 +28,13 @@ class Scheme {
       benefits: json['benefits']?.toString(),
       eligibility: json['eligibility']?.toString(),
       category: json['category']?.toString(),
-      howToApply: json['howToApply']?.toString() ?? json['how_to_apply']?.toString(),
-      officialUrl: json['officialUrl']?.toString() ?? json['url']?.toString(),
+      howToApply: json['howToApply']?.toString() ??
+          json['how_to_apply']?.toString() ??
+          json['applicationProcess']?.toString(),
+      officialUrl: json['officialUrl']?.toString() ??
+          json['officialPortal']?.toString() ??
+          json['applyUrl']?.toString() ??
+          json['url']?.toString(),
     );
   }
 }
