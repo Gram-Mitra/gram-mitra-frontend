@@ -89,4 +89,14 @@ class EnvConfig {
     }
     return _defaultSarvamUrl;
   }
+
+  /// OpenWeatherMap API Key
+  static String get openWeatherApiKey {
+    final envKey = dotenv.env['OPENWEATHER_API_KEY'];
+    if (envKey != null && envKey.trim().isNotEmpty) {
+      return envKey.trim();
+    }
+    const dartDefineKey = String.fromEnvironment('OPENWEATHER_API_KEY', defaultValue: '');
+    return dartDefineKey.trim();
+  }
 }
