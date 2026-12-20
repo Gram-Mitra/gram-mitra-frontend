@@ -6,6 +6,7 @@ import '../../models/myth_fact.dart';
 import '../../providers/app_state_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/superstition_service.dart';
+import '../../services/weather_service.dart';
 import 'search_services_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -23,6 +24,9 @@ class _HomeScreenState extends State<HomeScreen> {
   int _feedbackRating = 5;
   String _selectedCategory = 'Water Supply';
   final _feedbackController = TextEditingController();
+  WeatherData? _weatherData;
+  bool _isWeatherLoading = true;
+  String? _weatherError;
 
   final List<String> _feedbackCategories = [
     'Water Supply',
@@ -37,6 +41,30 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _fetchDailyInsights();
+    _fetchWeather();
+  }
+
+  Future<void> _fetchWeather() async {
+    setState(() {
+      _isWeatherLoading = true;
+      _weatherError = null;
+    });
+    try {
+      final data = await WeatherService.fetchCurrentLocationWeather();
+      if (mounted) {
+        setState(() {
+          _weatherData = data;
+          _isWeatherLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _weatherError = e.toString().replaceFirst('Exception: ', '');
+          _isWeatherLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -680,153 +708,194 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Village Tag & Sun Graphic
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.location_on_outlined, color: Colors.white, size: 14),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${userVillage.toUpperCase()} VILLAGE',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                              ],
+                    child: _isWeatherLoading
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 32),
+                            child: Center(
+                              child: CircularProgressIndicator(color: Colors.white),
                             ),
-                            // Sun behind cloud graphic
-                            Stack(
-                              children: [
-                                Positioned(
-                                  right: 2,
-                                  top: 0,
-                                  child: Container(
-                                    width: 22,
-                                    height: 22,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.sunYellow,
-                                      shape: BoxShape.circle,
+                          )
+                        : _weatherError != null
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.location_off_outlined, color: Colors.white, size: 20),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          _weatherError!,
+                                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  OutlinedButton.icon(
+                                    onPressed: _fetchWeather,
+                                    icon: const Icon(Icons.my_location, size: 16, color: Colors.white),
+                                    label: const Text('Allow Location & Retry', style: TextStyle(color: Colors.white)),
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(color: Colors.white70),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
                                   ),
-                                ),
-                                const Icon(
-                                  Icons.cloud_outlined,
-                                  color: Colors.white,
-                                  size: 40,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        // Big Temperature
-                        const Text(
-                          '28°C',
-                          style: TextStyle(
-                            fontSize: 38,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            letterSpacing: -1,
-                          ),
-                        ),
-                        const Text(
-                          'Partly cloudy',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFFE8F5E9),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        // 3 Frosted Metric Pills
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Column(
-                                  children: [
-                                    Text('💧 72%', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                    SizedBox(height: 2),
-                                    Text('Humidity', style: TextStyle(color: Color(0xFFC8E6C9), fontSize: 11)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Column(
-                                  children: [
-                                    Text('💨 12 km/h', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                    SizedBox(height: 2),
-                                    Text('Wind', style: TextStyle(color: Color(0xFFC8E6C9), fontSize: 11)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Column(
-                                  children: [
-                                    Text('🌧️ 20%', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                                    SizedBox(height: 2),
-                                    Text('Rain', style: TextStyle(color: Color(0xFFC8E6C9), fontSize: 11)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        // Sowing Advisory Banner
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.eco, size: 16, color: Colors.white),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Good conditions for sowing Kharif crops today.',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Location Tag & Sun Graphic
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            const Icon(Icons.location_on_outlined, color: Colors.white, size: 14),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                (_weatherData?.locationName ?? userVillage).toUpperCase(),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                  letterSpacing: 0.6,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      // Sun behind cloud graphic
+                                      Stack(
+                                        children: [
+                                          Positioned(
+                                            right: 2,
+                                            top: 0,
+                                            child: Container(
+                                              width: 22,
+                                              height: 22,
+                                              decoration: const BoxDecoration(
+                                                color: AppColors.sunYellow,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                          ),
+                                          const Icon(
+                                            Icons.cloud_outlined,
+                                            color: Colors.white,
+                                            size: 40,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                ),
+                                  // Big Temperature
+                                  Text(
+                                    '${_weatherData!.temperatureC.round()}°C',
+                                    style: const TextStyle(
+                                      fontSize: 38,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      letterSpacing: -1,
+                                    ),
+                                  ),
+                                  Text(
+                                    _weatherData!.condition,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Color(0xFFE8F5E9),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // 3 Frosted Metric Pills
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(0.18),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Text('💧 ${_weatherData!.humidity}%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                              const SizedBox(height: 2),
+                                              const Text('Humidity', style: TextStyle(color: Color(0xFFC8E6C9), fontSize: 11)),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(0.18),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Text('💨 ${_weatherData!.windSpeedKmh.round()} km/h', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                              const SizedBox(height: 2),
+                                              const Text('Wind', style: TextStyle(color: Color(0xFFC8E6C9), fontSize: 11)),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withOpacity(0.18),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Text('🌧️ ${_weatherData!.rainInfo}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                                              const SizedBox(height: 2),
+                                              const Text('Rain / Clouds', style: TextStyle(color: Color(0xFFC8E6C9), fontSize: 11)),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  // Sowing Advisory Banner
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.2),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.eco, size: 16, color: Colors.white),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _weatherData!.advisory,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ],
               ),
