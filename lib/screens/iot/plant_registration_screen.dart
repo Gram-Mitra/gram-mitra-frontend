@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/plant_model.dart';
 import '../../services/plant_service.dart';
+import 'plant_calendar_screen.dart';
 
 class PlantRegistrationScreen extends StatefulWidget {
   const PlantRegistrationScreen({super.key});
@@ -138,7 +139,19 @@ class _PlantRegistrationScreenState extends State<PlantRegistrationScreen> {
           backgroundColor: AppColors.primaryGreen,
         ),
       );
-      Navigator.pop(context, saved);
+      if (saved.lifecycleSupported) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PlantCalendarScreen(
+              plantId: saved.id,
+              cropName: saved.cropName,
+            ),
+          ),
+        );
+      } else {
+        Navigator.pop(context, saved);
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

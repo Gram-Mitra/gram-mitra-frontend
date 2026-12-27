@@ -90,3 +90,123 @@ class FarmerPlant {
     );
   }
 }
+
+
+class LifecycleMilestone {
+  final String growthStage;
+  final int startDay;
+  final int endDay;
+  final String expectedDevelopment;
+
+  LifecycleMilestone({
+    required this.growthStage,
+    required this.startDay,
+    required this.endDay,
+    required this.expectedDevelopment,
+  });
+
+  factory LifecycleMilestone.fromJson(Map<String, dynamic> json) {
+    return LifecycleMilestone(
+      growthStage: json['growthStage']?.toString() ?? '',
+      startDay: (json['startDay'] as num?)?.toInt() ?? 1,
+      endDay: (json['endDay'] as num?)?.toInt() ?? 1,
+      expectedDevelopment: json['expectedDevelopment']?.toString() ?? '',
+    );
+  }
+}
+
+class CalendarDayEntry {
+  final int cropDay;
+  final String date;
+  final String status; // 'completed', 'today', 'upcoming'
+  final String growthStage;
+  final String expectedDevelopment;
+  final String monitoringInstructions;
+  final List<String> activities;
+  final String sourceReference;
+
+  CalendarDayEntry({
+    required this.cropDay,
+    required this.date,
+    required this.status,
+    required this.growthStage,
+    required this.expectedDevelopment,
+    required this.monitoringInstructions,
+    required this.activities,
+    required this.sourceReference,
+  });
+
+  factory CalendarDayEntry.fromJson(Map<String, dynamic> json) {
+    final rawActivities = json['activities'] as List? ?? [];
+    return CalendarDayEntry(
+      cropDay: (json['cropDay'] as num?)?.toInt() ?? 1,
+      date: json['date']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'upcoming',
+      growthStage: json['growthStage']?.toString() ?? '',
+      expectedDevelopment: json['expectedDevelopment']?.toString() ?? '',
+      monitoringInstructions: json['monitoringInstructions']?.toString() ?? '',
+      activities: rawActivities.map((e) => e.toString()).toList(),
+      sourceReference: json['sourceReference']?.toString() ?? '',
+    );
+  }
+}
+
+class PlantCalendarData {
+  final bool supported;
+  final String plantId;
+  final String cropName;
+  final String? scientificName;
+  final String? sowingDate;
+  final int cropAgeDays;
+  final int totalCycleDays;
+  final String? currentStageName;
+  final String? currentStageDescription;
+  final String? sourceReference;
+  final String? message;
+  final List<LifecycleMilestone> upcomingMilestones;
+  final List<CalendarDayEntry> entries;
+
+  PlantCalendarData({
+    required this.supported,
+    required this.plantId,
+    required this.cropName,
+    this.scientificName,
+    this.sowingDate,
+    this.cropAgeDays = 1,
+    this.totalCycleDays = 45,
+    this.currentStageName,
+    this.currentStageDescription,
+    this.sourceReference,
+    this.message,
+    this.upcomingMilestones = const [],
+    this.entries = const [],
+  });
+
+  factory PlantCalendarData.fromJson(Map<String, dynamic> json) {
+    final currentStage = json['currentStage'] is Map
+        ? Map<String, dynamic>.from(json['currentStage'] as Map)
+        : <String, dynamic>{};
+    final milestones = (json['upcomingMilestones'] as List? ?? [])
+        .map((m) => LifecycleMilestone.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+    final entries = (json['entries'] as List? ?? [])
+        .map((e) => CalendarDayEntry.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+
+    return PlantCalendarData(
+      supported: json['supported'] == true,
+      plantId: json['plantId']?.toString() ?? '',
+      cropName: json['cropName']?.toString() ?? '',
+      scientificName: json['scientificName']?.toString(),
+      sowingDate: json['sowingDate']?.toString(),
+      cropAgeDays: (json['cropAgeDays'] as num?)?.toInt() ?? 1,
+      totalCycleDays: (json['totalCycleDays'] as num?)?.toInt() ?? 45,
+      currentStageName: currentStage['growth_stage']?.toString(),
+      currentStageDescription: currentStage['expected_development']?.toString(),
+      sourceReference: json['sourceReference']?.toString(),
+      message: json['message']?.toString(),
+      upcomingMilestones: milestones,
+      entries: entries,
+    );
+  }
+}

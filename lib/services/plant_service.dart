@@ -61,4 +61,12 @@ class PlantService {
     }
     throw Exception(response.message ?? 'Failed to fetch registered plants');
   }
+
+  static Future<PlantCalendarData> getPlantCalendar(String plantId) async {
+    final response = await ApiService.get(ApiEndpoints.plantCalendar(plantId));
+    if (response.success && response.data != null) {
+      return PlantCalendarData.fromJson(Map<String, dynamic>.from(response.data));
+    }
+    throw Exception(response.message ?? 'Failed to load plant calendar');
+  }
 }
