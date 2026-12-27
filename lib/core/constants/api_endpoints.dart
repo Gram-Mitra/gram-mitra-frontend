@@ -43,4 +43,8 @@ class ApiEndpoints {
   static String get voiceQuery => '$baseUrl/api/v1/voice/query';
   static String get voiceConfig => '$baseUrl/api/v1/voice/config';
   static String get voiceSession => '$baseUrl/api/v1/voice/session';
+
+  // Plants & Crops (Trefle Search + Farmer Registration)
+  static String get plantsSearch => '$baseUrl/api/v1/plants/search';
+  static String get plants => '$baseUrl/api/v1/plants';
 }

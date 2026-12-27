@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../providers/app_state_provider.dart';
+import 'plant_registration_screen.dart';
 
 class ConnectIotScreen extends StatelessWidget {
   const ConnectIotScreen({super.key});
@@ -22,6 +23,18 @@ class ConnectIotScreen extends StatelessWidget {
             color: isDark ? AppColors.darkTextPrimary : AppColors.textCharcoal,
           ),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PlantRegistrationScreen()),
+              );
+            },
+            icon: const Icon(Icons.add_circle_outline, size: 18, color: AppColors.primaryGreen),
+            label: const Text('Add Plant', style: TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold)),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
