@@ -1,4 +1,7 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import '../core/constants/api_endpoints.dart';
+import '../core/storage/storage_service.dart';
 import '../models/plant_model.dart';
 import 'api_service.dart';
 
@@ -68,5 +71,51 @@ class PlantService {
       return PlantCalendarData.fromJson(Map<String, dynamic>.from(response.data));
     }
     throw Exception(response.message ?? 'Failed to load plant calendar');
+  }
+
+  static Future<PlantObservation> uploadObservation({
+    required String plantId,
+    required String filePath,
+    String? observationDate,
+    String? notes,
+  }) async {
+    final uri = Uri.parse(ApiEndpoints.plantObservations(plantId));
+    final request = http.MultipartRequest('POST', uri);
+
+    final token = StorageService.getString('auth_token');
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    if (observationDate != null && observationDate.isNotEmpty) {
+      request.fields['observation_date'] = observationDate;
+    }
+    if (notes != null && notes.trim().isNotEmpty) {
+      request.fields['notes'] = notes.trim();
+    }
+
+    request.files.add(await http.MultipartFile.fromPath('photo', filePath));
+
+    final streamed = await request.send().timeout(const Duration(seconds: 30));
+    final response = await http.Response.fromStream(streamed);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode >= 200 && response.statusCode < 300 && decoded['success'] == true) {
+      return PlantObservation.fromJson(Map<String, dynamic>.from(decoded['data']));
+    }
+    throw Exception(decoded['message']?.toString() ?? 'Failed to upload photograph');
+  }
+
+  static Future<PlantHealthReport> analyzePlant(String plantId, {String? observationId}) async {
+    final response = await ApiService.post(
+      ApiEndpoints.plantAnalyze(plantId),
+      {
+        if (observationId != null) 'observation_id': observationId,
+      },
+    );
+    if (response.success && response.data != null) {
+      return PlantHealthReport.fromJson(Map<String, dynamic>.from(response.data));
+    }
+    throw Exception(response.message ?? 'Failed to analyze plant photograph');
   }
 }

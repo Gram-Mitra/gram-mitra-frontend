@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import '../../core/constants/app_colors.dart';
+import '../../models/plant_model.dart';
+import '../../services/plant_service.dart';
+import 'plant_calendar_screen.dart';
+import 'plant_camera_screen.dart';
+import 'plant_registration_screen.dart';
+
+class MyPlantsScreen extends StatefulWidget {
+  const MyPlantsScreen({super.key});
+
+  @override
+  State<MyPlantsScreen> createState() => _MyPlantsScreenState();
+}
+
+class _MyPlantsScreenState extends State<MyPlantsScreen> {
+  List<FarmerPlant> _plants = [];
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlants();
+  }
+
+  Future<void> _loadPlants() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final list = await PlantService.getMyPlants();
+      if (mounted) {
+        setState(() {
+          _plants = list;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString().replaceFirst('Exception: ', '');
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _openRegister() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const PlantRegistrationScreen()),
+    );
+    _loadPlants();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Plant Monitor',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.textCharcoal,
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openRegister,
+        backgroundColor: AppColors.primaryGreen,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Register Plant'),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGreen))
+          : _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        ElevatedButton(onPressed: _loadPlants, child: const Text('Retry')),
+                      ],
+                    ),
+                  ),
+                )
+              : _plants.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.local_florist_outlined, size: 56, color: AppColors.primaryGreen),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'No plants registered yet.',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Register your first plant to track its growth calendar, daily photos, and AI health.',
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: _openRegister,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Register Plant'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryGreen,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 88),
+                      itemCount: _plants.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final plant = _plants[index];
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: isDark ? AppColors.darkCard : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                plant.cropName,
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                              Text(
+                                plant.scientificName,
+                                style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: Colors.grey),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Sown: ${plant.sowingDate ?? 'N/A'} • ${plant.growingMethod ?? 'Pot'} (${plant.locationType ?? 'Outdoor'})',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => PlantCalendarScreen(
+                                              plantId: plant.id,
+                                              cropName: plant.cropName,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.calendar_month, size: 16),
+                                      label: const Text('Calendar'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => PlantCameraScreen(
+                                              plantId: plant.id,
+                                              cropName: plant.cropName,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.camera_alt, size: 16),
+                                      label: const Text('Capture'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primaryGreen,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+    );
+  }
+}

@@ -115,6 +115,38 @@ class LifecycleMilestone {
   }
 }
 
+class PlantObservation {
+  final String id;
+  final String plantId;
+  final String observationDate;
+  final String capturedAt;
+  final String imagePath;
+  final String? imageUrl;
+  final String? notes;
+
+  PlantObservation({
+    required this.id,
+    required this.plantId,
+    required this.observationDate,
+    required this.capturedAt,
+    required this.imagePath,
+    this.imageUrl,
+    this.notes,
+  });
+
+  factory PlantObservation.fromJson(Map<String, dynamic> json) {
+    return PlantObservation(
+      id: json['id']?.toString() ?? '',
+      plantId: json['plant_id']?.toString() ?? '',
+      observationDate: json['observation_date']?.toString() ?? '',
+      capturedAt: json['captured_at']?.toString() ?? '',
+      imagePath: json['image_path']?.toString() ?? '',
+      imageUrl: json['image_url']?.toString(),
+      notes: json['notes']?.toString(),
+    );
+  }
+}
+
 class CalendarDayEntry {
   final int cropDay;
   final String date;
@@ -124,6 +156,8 @@ class CalendarDayEntry {
   final String monitoringInstructions;
   final List<String> activities;
   final String sourceReference;
+  final bool photographed;
+  final List<PlantObservation> observations;
 
   CalendarDayEntry({
     required this.cropDay,
@@ -134,10 +168,13 @@ class CalendarDayEntry {
     required this.monitoringInstructions,
     required this.activities,
     required this.sourceReference,
+    this.photographed = false,
+    this.observations = const [],
   });
 
   factory CalendarDayEntry.fromJson(Map<String, dynamic> json) {
     final rawActivities = json['activities'] as List? ?? [];
+    final rawObs = json['observations'] as List? ?? [];
     return CalendarDayEntry(
       cropDay: (json['cropDay'] as num?)?.toInt() ?? 1,
       date: json['date']?.toString() ?? '',
@@ -147,6 +184,10 @@ class CalendarDayEntry {
       monitoringInstructions: json['monitoringInstructions']?.toString() ?? '',
       activities: rawActivities.map((e) => e.toString()).toList(),
       sourceReference: json['sourceReference']?.toString() ?? '',
+      photographed: json['photographed'] == true || rawObs.isNotEmpty,
+      observations: rawObs
+          .map((o) => PlantObservation.fromJson(Map<String, dynamic>.from(o)))
+          .toList(),
     );
   }
 }
@@ -207,6 +248,60 @@ class PlantCalendarData {
       message: json['message']?.toString(),
       upcomingMilestones: milestones,
       entries: entries,
+    );
+  }
+}
+
+
+class PlantHealthReport {
+  final String id;
+  final String plantId;
+  final String? observationId;
+  final String? imageUrl;
+  final String? cropName;
+  final List<String> observedSymptoms;
+  final Map<String, dynamic> visibleFeatures;
+  final List<String> possibleHealthConcerns;
+  final String imageQuality;
+  final String confidence;
+  final String limitations;
+  final bool additionalPhotoRequired;
+
+  PlantHealthReport({
+    required this.id,
+    required this.plantId,
+    this.observationId,
+    this.imageUrl,
+    this.cropName,
+    required this.observedSymptoms,
+    required this.visibleFeatures,
+    required this.possibleHealthConcerns,
+    required this.imageQuality,
+    required this.confidence,
+    required this.limitations,
+    required this.additionalPhotoRequired,
+  });
+
+  factory PlantHealthReport.fromJson(Map<String, dynamic> json) {
+    return PlantHealthReport(
+      id: json['id']?.toString() ?? '',
+      plantId: json['plant_id']?.toString() ?? '',
+      observationId: json['observation_id']?.toString(),
+      imageUrl: json['image_url']?.toString(),
+      cropName: json['crop_name']?.toString(),
+      observedSymptoms: (json['observed_symptoms'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      visibleFeatures: json['visible_features'] is Map
+          ? Map<String, dynamic>.from(json['visible_features'] as Map)
+          : {},
+      possibleHealthConcerns: (json['possible_health_concerns'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      imageQuality: json['image_quality']?.toString() ?? 'fair',
+      confidence: json['confidence']?.toString() ?? 'low',
+      limitations: json['limitations']?.toString() ?? '',
+      additionalPhotoRequired: json['additional_photo_required'] == true,
     );
   }
 }

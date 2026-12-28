@@ -49,4 +49,6 @@ class ApiEndpoints {
   static String get plants => '$baseUrl/api/v1/plants';
   static String plantLifecycle(String id) => '$baseUrl/api/v1/plants/$id/lifecycle';
   static String plantCalendar(String id) => '$baseUrl/api/v1/plants/$id/calendar';
+  static String plantObservations(String id) => '$baseUrl/api/v1/plants/$id/observations';
+  static String plantAnalyze(String id) => '$baseUrl/api/v1/plants/$id/analyze';
 }
