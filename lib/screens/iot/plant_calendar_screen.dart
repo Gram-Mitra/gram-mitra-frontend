@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/plant_model.dart';
 import '../../services/plant_service.dart';
+import 'plant_camera_screen.dart';
+import 'plant_health_report_screen.dart';
 
 class PlantCalendarScreen extends StatefulWidget {
   final String plantId;
@@ -122,6 +124,82 @@ class _PlantCalendarScreenState extends State<PlantCalendarScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                if (entry.observations.isNotEmpty) ...[
+                  const Text('Uploaded Photographs', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 110,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: entry.observations.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, idx) {
+                        final obs = entry.observations[idx];
+                        return GestureDetector(
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Analyzing photograph with Gemini Vision...')),
+                            );
+                            try {
+                              final report = await PlantService.analyzePlant(
+                                widget.plantId,
+                                observationId: obs.id,
+                              );
+                              if (!mounted) return;
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PlantHealthReportScreen(report: report),
+                                ),
+                              );
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(e.toString().replaceFirst('Exception: ', '')),
+                                    backgroundColor: Colors.redAccent,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: obs.imageUrl != null
+                                    ? Image.network(obs.imageUrl!, width: 110, height: 110, fit: BoxFit.cover)
+                                    : Container(
+                                        width: 110,
+                                        height: 110,
+                                        color: Colors.grey.shade300,
+                                        child: const Icon(Icons.image),
+                                      ),
+                              ),
+                              Positioned(
+                                bottom: 4,
+                                right: 4,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black87,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    'Analyze',
+                                    style: TextStyle(color: Colors.white, fontSize: 10),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 Text(
                   'Source: ${entry.sourceReference}',
                   style: TextStyle(
@@ -226,6 +304,34 @@ class _PlantCalendarScreenState extends State<PlantCalendarScreen> {
                               ],
                             ),
                           ),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () async {
+                                final result = await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => PlantCameraScreen(
+                                      plantId: widget.plantId,
+                                      cropName: widget.cropName,
+                                    ),
+                                  ),
+                                );
+                                if (result != null) {
+                                  _loadCalendar();
+                                }
+                              },
+                              icon: const Icon(Icons.camera_alt),
+                              label: const Text("Capture Today's Plant"),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryGreen,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 20),
 
                           if (_calendar!.upcomingMilestones.isNotEmpty) ...[
@@ -302,20 +408,31 @@ class _PlantCalendarScreenState extends State<PlantCalendarScreen> {
                                         : (isDark ? AppColors.darkBorder : AppColors.borderSubtle),
                                   ),
                                 ),
-                                leading: CircleAvatar(
-                                  radius: 18,
-                                  backgroundColor: isCompleted
-                                      ? AppColors.primaryGreen
-                                      : (isToday ? Colors.amber : Colors.grey.shade300),
-                                  child: Text(
-                                    'D${entry.cropDay}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: isCompleted ? Colors.white : Colors.black87,
-                                    ),
-                                  ),
-                                ),
+                                leading: entry.photographed && entry.observations.first.imageUrl != null
+                                    ? ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.network(
+                                          entry.observations.first.imageUrl!,
+                                          width: 36,
+                                          height: 36,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => const Icon(Icons.photo, color: AppColors.primaryGreen),
+                                        ),
+                                      )
+                                    : CircleAvatar(
+                                        radius: 18,
+                                        backgroundColor: isCompleted
+                                            ? AppColors.primaryGreen
+                                            : (isToday ? Colors.amber : Colors.grey.shade300),
+                                        child: Text(
+                                          'D${entry.cropDay}',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: isCompleted ? Colors.white : Colors.black87,
+                                          ),
+                                        ),
+                                      ),
                                 title: Text(
                                   '${entry.growthStage} • ${entry.date}',
                                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),

@@ -6,6 +6,7 @@ import 'healthcare_screen.dart';
 import 'marketplace_screen.dart';
 import 'schemes_screen.dart';
 import 'village_problems_screen.dart';
+import '../iot/my_plants_screen.dart';
 
 class BrowseServicesScreen extends StatelessWidget {
   const BrowseServicesScreen({super.key});
@@ -170,6 +171,22 @@ class BrowseServicesScreen extends StatelessWidget {
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const MarketplaceScreen()),
+                );
+              },
+            ),
+            const SizedBox(height: 14),
+
+            // 4b. Plant Monitor (Registration, Smart Calendar, Camera & AI)
+            _buildServiceCard(
+              context,
+              title: 'Plant Monitor & Smart Calendar',
+              subtitle: 'Register crops, track daily lifecycle calendar, capture photos & AI health check',
+              icon: Icons.local_florist_outlined,
+              iconColor: AppColors.primaryGreen,
+              isDark: isDark,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyPlantsScreen()),
                 );
               },
             ),
