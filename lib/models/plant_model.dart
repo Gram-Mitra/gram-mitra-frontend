@@ -253,6 +253,32 @@ class PlantCalendarData {
 }
 
 
+class PlantRecommendation {
+  final String action;
+  final String reason;
+  final String priority;
+  final String whenToPerform;
+  final String whatToObserveNext;
+
+  PlantRecommendation({
+    required this.action,
+    required this.reason,
+    required this.priority,
+    required this.whenToPerform,
+    required this.whatToObserveNext,
+  });
+
+  factory PlantRecommendation.fromJson(Map<String, dynamic> json) {
+    return PlantRecommendation(
+      action: json['action']?.toString() ?? '',
+      reason: json['reason']?.toString() ?? '',
+      priority: json['priority']?.toString() ?? 'medium',
+      whenToPerform: json['when_to_perform']?.toString() ?? 'Today',
+      whatToObserveNext: json['what_to_observe_next']?.toString() ?? '',
+    );
+  }
+}
+
 class PlantHealthReport {
   final String id;
   final String plantId;
@@ -266,6 +292,12 @@ class PlantHealthReport {
   final String confidence;
   final String limitations;
   final bool additionalPhotoRequired;
+  final String? expectedGrowthStage;
+  final String? observedGrowthStage;
+  final String lifecycleComparison;
+  final String? comparisonReason;
+  final List<PlantRecommendation> recommendations;
+  final String? nextMonitoringActivity;
 
   PlantHealthReport({
     required this.id,
@@ -280,6 +312,12 @@ class PlantHealthReport {
     required this.confidence,
     required this.limitations,
     required this.additionalPhotoRequired,
+    this.expectedGrowthStage,
+    this.observedGrowthStage,
+    this.lifecycleComparison = 'UNCERTAIN',
+    this.comparisonReason,
+    this.recommendations = const [],
+    this.nextMonitoringActivity,
   });
 
   factory PlantHealthReport.fromJson(Map<String, dynamic> json) {
@@ -302,6 +340,80 @@ class PlantHealthReport {
       confidence: json['confidence']?.toString() ?? 'low',
       limitations: json['limitations']?.toString() ?? '',
       additionalPhotoRequired: json['additional_photo_required'] == true,
+      expectedGrowthStage: json['expected_growth_stage']?.toString(),
+      observedGrowthStage: json['observed_growth_stage']?.toString(),
+      lifecycleComparison: json['lifecycle_comparison']?.toString() ?? 'UNCERTAIN',
+      comparisonReason: json['comparison_reason']?.toString(),
+      recommendations: (json['recommendations'] as List? ?? [])
+          .whereType<Map>()
+          .map((r) => PlantRecommendation.fromJson(Map<String, dynamic>.from(r)))
+          .toList(),
+      nextMonitoringActivity: json['next_monitoring_activity']?.toString(),
+    );
+  }
+}
+
+
+class PlantHistoryEntry {
+  final String observationId;
+  final String observationDate;
+  final String capturedAt;
+  final int cropAgeDays;
+  final String? imageUrl;
+  final String? notes;
+  final PlantHealthReport? aiReport;
+
+  PlantHistoryEntry({
+    required this.observationId,
+    required this.observationDate,
+    required this.capturedAt,
+    required this.cropAgeDays,
+    this.imageUrl,
+    this.notes,
+    this.aiReport,
+  });
+
+  factory PlantHistoryEntry.fromJson(Map<String, dynamic> json) {
+    return PlantHistoryEntry(
+      observationId: json['observation_id']?.toString() ?? '',
+      observationDate: json['observation_date']?.toString() ?? '',
+      capturedAt: json['captured_at']?.toString() ?? '',
+      cropAgeDays: (json['crop_age_days'] as num?)?.toInt() ?? 1,
+      imageUrl: json['image_url']?.toString(),
+      notes: json['notes']?.toString(),
+      aiReport: json['ai_report'] is Map
+          ? PlantHealthReport.fromJson(Map<String, dynamic>.from(json['ai_report'] as Map))
+          : null,
+    );
+  }
+}
+
+class PlantHistoryData {
+  final String plantId;
+  final String cropName;
+  final String? scientificName;
+  final String? sowingDate;
+  final List<PlantHistoryEntry> timeline;
+
+  PlantHistoryData({
+    required this.plantId,
+    required this.cropName,
+    this.scientificName,
+    this.sowingDate,
+    required this.timeline,
+  });
+
+  factory PlantHistoryData.fromJson(Map<String, dynamic> json) {
+    final list = (json['timeline'] as List? ?? [])
+        .whereType<Map>()
+        .map((e) => PlantHistoryEntry.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    return PlantHistoryData(
+      plantId: json['plant_id']?.toString() ?? '',
+      cropName: json['crop_name']?.toString() ?? '',
+      scientificName: json['scientific_name']?.toString(),
+      sowingDate: json['sowing_date']?.toString(),
+      timeline: list,
     );
   }
 }

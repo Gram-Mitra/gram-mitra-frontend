@@ -118,4 +118,12 @@ class PlantService {
     }
     throw Exception(response.message ?? 'Failed to analyze plant photograph');
   }
+
+  static Future<PlantHistoryData> getPlantHistory(String plantId) async {
+    final response = await ApiService.get(ApiEndpoints.plantHistory(plantId));
+    if (response.success && response.data != null) {
+      return PlantHistoryData.fromJson(Map<String, dynamic>.from(response.data));
+    }
+    throw Exception(response.message ?? 'Failed to load plant history');
+  }
 }

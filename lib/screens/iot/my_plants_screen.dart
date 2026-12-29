@@ -4,6 +4,7 @@ import '../../models/plant_model.dart';
 import '../../services/plant_service.dart';
 import 'plant_calendar_screen.dart';
 import 'plant_camera_screen.dart';
+import 'plant_history_screen.dart';
 import 'plant_registration_screen.dart';
 
 class MyPlantsScreen extends StatefulWidget {
@@ -176,7 +177,25 @@ class _MyPlantsScreenState extends State<MyPlantsScreen> {
                                       label: const Text('Calendar'),
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => PlantHistoryScreen(
+                                              plantId: plant.id,
+                                              cropName: plant.cropName,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.history, size: 16),
+                                      label: const Text('History'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: ElevatedButton.icon(
                                       onPressed: () {
