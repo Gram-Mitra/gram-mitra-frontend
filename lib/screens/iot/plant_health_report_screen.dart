@@ -131,6 +131,105 @@ class PlantHealthReportScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             const Text(
+              'Lifecycle Comparison',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkCard : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.borderSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Status:', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Chip(
+                        label: Text(
+                          report.lifecycleComparison.replaceAll('_', ' '),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                        backgroundColor: report.lifecycleComparison == 'ON_TRACK'
+                            ? AppColors.primaryGreen.withOpacity(0.18)
+                            : (report.lifecycleComparison == 'UNCERTAIN'
+                                ? Colors.grey.withOpacity(0.2)
+                                : Colors.amber.withOpacity(0.2)),
+                      ),
+                    ],
+                  ),
+                  if (report.expectedGrowthStage != null)
+                    Text('Expected Stage: ${report.expectedGrowthStage}', style: const TextStyle(fontSize: 13)),
+                  if (report.observedGrowthStage != null)
+                    Text('Observed Stage: ${report.observedGrowthStage}', style: const TextStyle(fontSize: 13)),
+                  if (report.comparisonReason != null) ...[
+                    const SizedBox(height: 6),
+                    Text(report.comparisonReason!, style: const TextStyle(fontSize: 12.5, color: Colors.grey)),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            if (report.recommendations.isNotEmpty) ...[
+              const Text(
+                'Actionable Recommendations',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              ...report.recommendations.map(
+                (rec) => Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkCard : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.borderSubtle),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(rec.action, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
+                          ),
+                          Text(
+                            rec.priority.toUpperCase(),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryGreen),
+                          ),
+                        ],
+                      ),
+                      if (rec.reason.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('Reason: ${rec.reason}', style: const TextStyle(fontSize: 12.5)),
+                      ],
+                      Text('When: ${rec.whenToPerform}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      if (rec.whatToObserveNext.isNotEmpty)
+                        Text('Observe next: ${rec.whatToObserveNext}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+
+            if (report.nextMonitoringActivity != null) ...[
+              const Text(
+                'Next Monitoring Activity',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              Text(report.nextMonitoringActivity!, style: const TextStyle(fontSize: 13)),
+              const SizedBox(height: 16),
+            ],
+
+            const Text(
               'Limitations',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
