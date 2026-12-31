@@ -222,8 +222,18 @@ class _MyPlantsScreenState extends State<MyPlantsScreen> {
                                           ),
                                         );
                                       },
-                                      icon: const Icon(Icons.calendar_month, size: 16),
-                                      label: const Text('Calendar'),
+                                      icon: const Icon(Icons.calendar_month, size: 14),
+                                      label: const Text(
+                                        'Calendar',
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                        shape: const StadiumBorder(),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -240,8 +250,18 @@ class _MyPlantsScreenState extends State<MyPlantsScreen> {
                                           ),
                                         );
                                       },
-                                      icon: const Icon(Icons.history, size: 16),
-                                      label: const Text('History'),
+                                      icon: const Icon(Icons.history, size: 14),
+                                      label: const Text(
+                                        'History',
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                        shape: const StadiumBorder(),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -258,11 +278,19 @@ class _MyPlantsScreenState extends State<MyPlantsScreen> {
                                           ),
                                         );
                                       },
-                                      icon: const Icon(Icons.camera_alt, size: 16),
-                                      label: const Text('Capture'),
+                                      icon: const Icon(Icons.camera_alt, size: 14),
+                                      label: const Text(
+                                        'Capture',
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                                      ),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: AppColors.primaryGreen,
                                         foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                        shape: const StadiumBorder(),
                                       ),
                                     ),
                                   ),
