@@ -126,4 +126,21 @@ class PlantService {
     }
     throw Exception(response.message ?? 'Failed to load plant history');
   }
+
+  static Future<void> deletePlant(String plantId) async {
+    final uri = Uri.parse('${ApiEndpoints.plants}/$plantId');
+    final token = StorageService.getString('auth_token');
+    final response = await http.delete(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      },
+    );
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode >= 200 && response.statusCode < 300 && decoded['success'] == true) {
+      return;
+    }
+    throw Exception(decoded['message']?.toString() ?? 'Failed to remove plant');
+  }
 }
