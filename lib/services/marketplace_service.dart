@@ -59,4 +59,30 @@ class MarketplaceService {
       ),
     ];
   }
+
+  static Future<Product> createProduct({
+    required String name,
+    required String description,
+    required String category,
+    required double price,
+    required String unit,
+    required double quantity,
+    required String location,
+    String? district,
+  }) async {
+    final response = await ApiService.post(ApiEndpoints.marketplaceProducts, {
+      'name': name.trim(),
+      'description': description.trim(),
+      'category': category.trim(),
+      'price': price,
+      'unit': unit.trim(),
+      'quantity': quantity,
+      'location': location.trim(),
+      if (district != null && district.trim().isNotEmpty) 'district': district.trim(),
+    });
+    if (response.success && response.data != null) {
+      return Product.fromJson(Map<String, dynamic>.from(response.data));
+    }
+    throw Exception(response.message ?? 'Failed to register product');
+  }
 }
