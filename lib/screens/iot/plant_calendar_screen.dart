@@ -260,198 +260,204 @@ class _PlantCalendarScreenState extends State<PlantCalendarScreen> {
                         ),
                       ),
                     )
-                  : SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Current Crop Day & Stage Card
-                          Container(
-                            padding: const EdgeInsets.all(18),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [AppColors.weatherTop, AppColors.weatherBottom],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'DAY ${_calendar!.cropAgeDays} OF ${_calendar!.totalCycleDays}',
-                                  style: const TextStyle(
-                                    color: Color(0xFFC8E6C9),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  _calendar!.currentStageName ?? 'Active Growth',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                if (_calendar!.currentStageDescription != null) ...[
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    _calendar!.currentStageDescription!,
-                                    style: const TextStyle(color: Color(0xFFE8F5E9), fontSize: 13),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () async {
-                                final result = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => PlantCameraScreen(
-                                      plantId: widget.plantId,
-                                      cropName: widget.cropName,
-                                    ),
-                                  ),
-                                );
-                                if (result != null) {
-                                  _loadCalendar();
-                                }
-                              },
-                              icon: const Icon(Icons.camera_alt),
-                              label: const Text("Capture Today's Plant"),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryGreen,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          if (_calendar!.upcomingMilestones.isNotEmpty) ...[
-                            const Text(
-                              'Upcoming Milestones',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 10),
-                            ..._calendar!.upcomingMilestones.map(
-                              (m) => Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(12),
+                  : CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.all(20),
+                          sliver: SliverList(
+                            delegate: SliverChildListDelegate([
+                              // Current Crop Day & Stage Card
+                              Container(
+                                padding: const EdgeInsets.all(18),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkCard : Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                                  gradient: const LinearGradient(
+                                    colors: [AppColors.weatherTop, AppColors.weatherBottom],
                                   ),
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
-                                child: Row(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(Icons.flag_outlined, color: AppColors.primaryGreen, size: 20),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${m.growthStage} (Days ${m.startDay}-${m.endDay})',
-                                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
-                                          ),
-                                          Text(
-                                            m.expectedDevelopment,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: isDark ? AppColors.darkTextSecondary : AppColors.textMuted,
-                                            ),
-                                          ),
-                                        ],
+                                    Text(
+                                      'DAY ${_calendar!.cropAgeDays} OF ${_calendar!.totalCycleDays}',
+                                      style: const TextStyle(
+                                        color: Color(0xFFC8E6C9),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
                                       ),
                                     ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _calendar!.currentStageName ?? 'Active Growth',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    if (_calendar!.currentStageDescription != null) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        _calendar!.currentStageDescription!,
+                                        style: const TextStyle(color: Color(0xFFE8F5E9), fontSize: 13),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-
-                          const Text(
-                            'Daily Crop Calendar (Tap any day)',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 10),
-                          ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: _calendar!.entries.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 8),
-                            itemBuilder: (context, index) {
-                              final entry = _calendar!.entries[index];
-                              final isToday = entry.status == 'today';
-                              final isCompleted = entry.status == 'completed';
-
-                              return ListTile(
-                                onTap: () => _openDayDetails(entry),
-                                tileColor: isToday
-                                    ? AppColors.primaryGreen.withOpacity(0.12)
-                                    : (isDark ? AppColors.darkCard : Colors.white),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  side: BorderSide(
-                                    color: isToday
-                                        ? AppColors.primaryGreen
-                                        : (isDark ? AppColors.darkBorder : AppColors.borderSubtle),
-                                  ),
-                                ),
-                                leading: entry.photographed && entry.observations.first.imageUrl != null
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: Image.network(
-                                          entry.observations.first.imageUrl!,
-                                          width: 36,
-                                          height: 36,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) => const Icon(Icons.photo, color: AppColors.primaryGreen),
-                                        ),
-                                      )
-                                    : CircleAvatar(
-                                        radius: 18,
-                                        backgroundColor: isCompleted
-                                            ? AppColors.primaryGreen
-                                            : (isToday ? Colors.amber : Colors.grey.shade300),
-                                        child: Text(
-                                          'D${entry.cropDay}',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: isCompleted ? Colors.white : Colors.black87,
-                                          ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () async {
+                                    final result = await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => PlantCameraScreen(
+                                          plantId: widget.plantId,
+                                          cropName: widget.cropName,
                                         ),
                                       ),
-                                title: Text(
-                                  '${entry.growthStage} • ${entry.date}',
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                                    );
+                                    if (result != null) {
+                                      _loadCalendar();
+                                    }
+                                  },
+                                  icon: const Icon(Icons.camera_alt),
+                                  label: const Text("Capture Today's Plant"),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryGreen,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
                                 ),
-                                subtitle: Text(
-                                  entry.activities.isNotEmpty ? entry.activities.first : entry.expectedDevelopment,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12),
+                              ),
+                              const SizedBox(height: 20),
+                              if (_calendar!.upcomingMilestones.isNotEmpty) ...[
+                                const Text(
+                                  'Upcoming Milestones',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                                 ),
-                                trailing: Icon(
-                                  isCompleted ? Icons.check_circle : Icons.chevron_right,
-                                  color: isCompleted ? AppColors.primaryGreen : Colors.grey,
+                                const SizedBox(height: 10),
+                                ..._calendar!.upcomingMilestones.map(
+                                  (m) => Container(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? AppColors.darkCard : Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: isDark ? AppColors.darkBorder : AppColors.borderSubtle,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.flag_outlined, color: AppColors.primaryGreen, size: 20),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${m.growthStage} (Days ${m.startDay}-${m.endDay})',
+                                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                                              ),
+                                              Text(
+                                                m.expectedDevelopment,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: isDark ? AppColors.darkTextSecondary : AppColors.textMuted,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              );
-                            },
+                                const SizedBox(height: 16),
+                              ],
+                              const Text(
+                                'Daily Crop Calendar (Tap any day)',
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 10),
+                            ]),
                           ),
-                        ],
-                      ),
+                        ),
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                final entry = _calendar!.entries[index];
+                                final isToday = entry.status == 'today';
+                                final isCompleted = entry.status == 'completed';
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: ListTile(
+                                    onTap: () => _openDayDetails(entry),
+                                    tileColor: isToday
+                                        ? AppColors.primaryGreen.withOpacity(0.12)
+                                        : (isDark ? AppColors.darkCard : Colors.white),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: BorderSide(
+                                        color: isToday
+                                            ? AppColors.primaryGreen
+                                            : (isDark ? AppColors.darkBorder : AppColors.borderSubtle),
+                                      ),
+                                    ),
+                                    leading: entry.photographed && entry.observations.first.imageUrl != null
+                                        ? ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Image.network(
+                                              entry.observations.first.imageUrl!,
+                                              width: 36,
+                                              height: 36,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => const Icon(Icons.photo, color: AppColors.primaryGreen),
+                                            ),
+                                          )
+                                        : CircleAvatar(
+                                            radius: 18,
+                                            backgroundColor: isCompleted
+                                                ? AppColors.primaryGreen
+                                                : (isToday ? Colors.amber : Colors.grey.shade300),
+                                            child: Text(
+                                              'D${entry.cropDay}',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: isCompleted ? Colors.white : Colors.black87,
+                                              ),
+                                            ),
+                                          ),
+                                    title: Text(
+                                      '${entry.growthStage} • ${entry.date}',
+                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+                                    ),
+                                    subtitle: Text(
+                                      entry.activities.isNotEmpty ? entry.activities.first : entry.expectedDevelopment,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    trailing: Icon(
+                                      isCompleted ? Icons.check_circle : Icons.chevron_right,
+                                      color: isCompleted ? AppColors.primaryGreen : Colors.grey,
+                                    ),
+                                  ),
+                                );
+                              },
+                              childCount: _calendar!.entries.length,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
     );
   }

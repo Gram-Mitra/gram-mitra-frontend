@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_translations.dart';
 import '../../models/plant_model.dart';
+import '../../providers/app_state_provider.dart';
 import '../../services/plant_service.dart';
 import 'plant_calendar_screen.dart';
 import 'plant_camera_screen.dart';
@@ -96,11 +99,12 @@ class _MyPlantsScreenState extends State<MyPlantsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final lang = Provider.of<AppStateProvider>(context).currentLanguage;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Plant Monitor',
+          AppTranslations.text(lang, 'plant_monitor'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -113,7 +117,7 @@ class _MyPlantsScreenState extends State<MyPlantsScreen> {
         backgroundColor: AppColors.primaryGreen,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text('Register Plant'),
+        label: Text(AppTranslations.text(lang, 'register_plant')),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGreen))
