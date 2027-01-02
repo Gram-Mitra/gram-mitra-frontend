@@ -181,13 +181,6 @@ class _LanguageScreenState extends State<LanguageScreen> {
                 AppTranslations.text(_selectedLang, 'choose_language'),
                 style: TextStyle(color: isDark ? AppColors.darkTextPrimary : AppColors.textCharcoal),
               ),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Sarvam AI Config',
-                  onPressed: _showApiKeyDialog,
-                ),
-              ],
             ),
       body: SafeArea(
         child: Padding(
@@ -223,7 +216,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     ),
                   ),
                   InkWell(
-                    onTap: _showApiKeyDialog,
+                    onTap: null,
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),

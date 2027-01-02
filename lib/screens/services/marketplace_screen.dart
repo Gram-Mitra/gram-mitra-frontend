@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_translations.dart';
 import '../../models/product.dart';
+import '../../providers/app_state_provider.dart';
 import '../../services/marketplace_service.dart';
 
 class MarketplaceScreen extends StatefulWidget {
@@ -245,11 +248,12 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final lang = Provider.of<AppStateProvider>(context).currentLanguage;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Krishi Marketplace',
+          AppTranslations.text(lang, 'krishi_marketplace'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -262,7 +266,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         backgroundColor: AppColors.primaryGreen,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text('Add Product'),
+        label: Text(AppTranslations.text(lang, 'add_product')),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryGreen))

@@ -19,7 +19,10 @@ class AuthSession {
 
     return AuthSession(
       user: UserProfile.fromJson(userData),
-      accessToken: sessionData?['access_token']?.toString() ?? json['token']?.toString() ?? json['accessToken']?.toString(),
+      accessToken: sessionData?['access_token']?.toString() ??
+          json['access_token']?.toString() ??
+          json['token']?.toString() ??
+          json['accessToken']?.toString(),
       refreshToken: sessionData?['refresh_token']?.toString(),
       tokenType: sessionData?['token_type']?.toString() ?? 'Bearer',
     );

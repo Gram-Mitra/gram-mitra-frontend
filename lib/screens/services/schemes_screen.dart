@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/localization/app_translations.dart';
 import '../../models/scheme.dart';
+import '../../providers/app_state_provider.dart';
 import '../../services/scheme_service.dart';
 
 class SchemesScreen extends StatefulWidget {
@@ -331,13 +334,14 @@ class _SchemesScreenState extends State<SchemesScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final lang = Provider.of<AppStateProvider>(context).currentLanguage;
     final filtered = _filteredSchemes;
     final filterCount = _activeFilterCount;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Government Schemes',
+          AppTranslations.text(lang, 'gov_schemes'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
